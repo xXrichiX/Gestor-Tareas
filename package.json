@@ -1,0 +1,21 @@
+{
+  "name": "gestion-tareas",
+  "private": true,
+  "workspaces": [
+    "db",
+    "services/auth",
+    "services/tasks",
+    "front"
+  ],
+  "devDependencies": {
+    "dotenv-cli": "^7.4.2"
+  },
+  "scripts": {
+    "db:generate": "npm run generate --workspace=@gestion-tareas/db",
+    "db:seed": "dotenv -e .env -- npm run seed --workspace=@gestion-tareas/db",
+    "dev:auth": "npm run dev --workspace=@gestion-tareas/auth-service",
+    "dev:tasks": "npm run dev --workspace=@gestion-tareas/task-service",
+    "dev:web": "npm run dev --workspace=@gestion-tareas/web",
+    "postinstall": "npm run db:generate"
+  }
+}

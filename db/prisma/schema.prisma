@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  USER
+  ADMIN
+}
+
+enum EstadoTarea {
+  TODO
+  DOING
+  DONE
+}
+
+model Usuario {
+  id                  String    @id @default(uuid())
+  correo              String    @unique @map("correo")
+  contrasena          String    @map("hash_contrasena") @db.VarChar(255)
+  nombre              String    @map("nombre") @db.VarChar(255)
+  rol                 Rol       @default(USER) @map("rol")
+  tokenRestauracion   String?   @map("token_restauracion") @db.VarChar(255)
+  expiraRestauracion  DateTime? @map("expira_restauracion")
+  creadoEn            DateTime  @default(now()) @map("creado_en")
+
+  tareas Tarea[]
+
+  @@map("users")
+}
+
+model Tarea {
+  id             String       @id @default(uuid())
+  usuarioId      String       @map("usuario_id")
+  usuario        Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  titulo         String       @map("titulo") @db.VarChar(500)
+  descripcion    String?      @map("descripcion") @db.Text
+  estado         EstadoTarea  @default(TODO) @map("estado")
+  fechaLimite    DateTime?    @map("fecha_limite")
+  creadoEn       DateTime     @default(now()) @map("creado_en")
+  actualizadoEn  DateTime     @updatedAt @map("actualizado_en")
+
+  @@index([usuarioId])
+  @@map("tasks")
+}
